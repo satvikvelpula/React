@@ -22,27 +22,39 @@ const Single = () => {
   const isVideo = item.media_type.startsWith('video');
 
   return (
-    <div className="single-container">
-      <h2>{item.title}</h2>
+<div className="max-w-3xl mx-auto flex flex-col gap-4">
+  <h2 className="text-2xl font-semibold">{item.title}</h2>
 
-      <p>Owner: {item.username}</p>
+  <p className="text-sm text-slate-400">
+    Owner: <span className="text-slate-200">{item.username}</span>
+  </p>
 
-      <p>{item.description || 'No description'}</p>
+  <p className="text-slate-300">
+    {item.description || 'No description'}
+  </p>
 
-      <div className="media-wrapper">
-        {isVideo ? (
-          <video controls>
-            <source src={item.filename} type={item.media_type} />
-          </video>
-        ) : (
-          <img src={item.filename} alt={item.title} />
-        )}
-      </div>
+  <div className="bg-slate-900 p-4 rounded-xl flex justify-center">
+    {isVideo ? (
+      <video className="max-h-[70vh] rounded-lg" controls>
+        <source src={item.filename} type={item.media_type} />
+      </video>
+    ) : (
+      <img
+        src={item.filename}
+        alt={item.title}
+        className="max-h-[70vh] object-contain rounded-lg border border-slate-700"
+      />
+    )}
+  </div>
 
-      <button onClick={() => navigate(-1)}>
-        Go back
-      </button>
-    </div>
+  <button
+    onClick={() => navigate(-1)}
+    className="self-start mt-4 bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-md text-sm transition active:scale-95"
+  >
+    ← Go back
+  </button>
+</div>
+
   );
 };
 

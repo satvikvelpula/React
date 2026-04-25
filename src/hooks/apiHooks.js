@@ -60,11 +60,54 @@ const useMedia = () => {
     }
   };
 
-  useEffect(() => {
+  const deleteMedia = async (id, token) => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_MEDIA_API}/media/${id}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+  
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  
+  const modifyMedia = async (id, inputs, token) => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_MEDIA_API}/media/${id}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(inputs),
+        }
+      );
+  
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  
+{/*
+    useEffect(() => {
     getMedia();
   }, []);
+  */}
 
-  return { mediaArray, postMedia };
+
+  return { mediaArray, setMediaArray, postMedia, deleteMedia, modifyMedia, getMedia };
 
 };
 
@@ -166,6 +209,85 @@ const useFile = () => {
   return { postFile };
 };
 
+
+const useLike = () => {
+  const baseUrl = import.meta.env.VITE_MEDIA_API;
+
+  // get like count
+  const getLikeCountByMediaId = async (mediaId) => {
+    try {
+      const res = await fetch(`${baseUrl}/likes/count/${mediaId}`);
+      const data = await res.json();
+      return data.count;
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // check if user liked
+  const getLikeByUser = async (mediaId, token) => {
+    try {
+      const res = await fetch(
+        `${baseUrl}/likes/bymedia/user/${mediaId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!res.ok) return null; // user has not liked
+
+      const data = await res.json();
+      return data;
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // add like
+  const postLike = async (mediaId, token) => {
+    try {
+      const res = await fetch(`${baseUrl}/likes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ media_id: mediaId }),
+      });
+
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // delete like
+  const deleteLike = async (likeId, token) => {
+    try {
+      const res = await fetch(`${baseUrl}/likes/${likeId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return {
+    getLikeCountByMediaId,
+    getLikeByUser,
+    postLike,
+    deleteLike,
+  };
+};
+
+export { useLike };
 export { useFile };
 export { useUser };
 export { useAuthentication };

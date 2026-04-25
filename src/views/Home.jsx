@@ -1,12 +1,23 @@
 import MediaRow from '../components/MediaRow';
 import SingleView from '../components/SingleView';
 import { useState } from 'react';
+import { useEffect } from 'react';
 import { useMedia } from '../hooks/apiHooks';
+import ModifyModal from '../components/ModifyModal';
+import DeleteModal from '../components/DeleteModal';
 
 
   const Home = () => {
     const [selectedItem, setSelectedItem] = useState(null);
-    const { mediaArray } = useMedia();
+    const [deleteItem, setDeleteItem] = useState(null);
+    const [modifyItem, setModifyItem] = useState(null);
+    const { mediaArray, setMediaArray, getMedia } = useMedia();
+    const isModalOpen = deleteItem || modifyItem;
+
+    useEffect(() => {
+      getMedia();
+    }, []);
+
   
     return (
       <>
@@ -18,11 +29,34 @@ import { useMedia } from '../hooks/apiHooks';
             setSelectedItem={setSelectedItem}
           />
         )}
+
+        {deleteItem && (
+          <DeleteModal
+            item={deleteItem}
+            setDeleteItem={setDeleteItem}
+            setMediaArray={setMediaArray}
+          />
+        )}
+
+        {modifyItem && (
+          <ModifyModal
+            item={modifyItem}
+            setModifyItem={setModifyItem}
+            setMediaArray={setMediaArray}
+          />
+        )}
   
-      <div className="table-wrapper">
-        <table>
+      <div className="overflow-x-auto">
+        <table className="min-w-[900px] mt-5 bg-slate-900 rounded-xl overflow-hidden shadow-lg">
           <thead>
-            <tr>
+            <tr className="
+                border-t border-slate-800 
+                hover:bg-slate-800/60 transition
+                [&>th]:p-3 
+                [&>th]:text-sm 
+                [&>th]:uppercase 
+                [&>th]:tracking-wide 
+                [&>th]:text-left">
               <th>Thumbnail</th>
               <th>Title</th>
               <th>Owner</th>
@@ -39,6 +73,9 @@ import { useMedia } from '../hooks/apiHooks';
                 key={item.media_id}
                 item={item}
                 setSelectedItem={setSelectedItem}
+                setDeleteItem={setDeleteItem}
+                setModifyItem={setModifyItem}
+                isModalOpen={isModalOpen}
               />
             ))}
           </tbody>
